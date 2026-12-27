@@ -9,3 +9,13 @@ document.querySelectorAll('section:not(.lead) .copy, .steps article, .chapter ar
 function sync(){clearInterval(timer);toggle.textContent=paused?'Play':'Pause';if(visible&&!paused&&!document.hidden)timer=setInterval(()=>show(1),7000)}
 function show(step){slides[i].setAttribute('aria-hidden','true');i=(i+step+slides.length)%slides.length;slides[i].setAttribute('aria-hidden','false');box.querySelector('.switches span').textContent=`${i+1} / ${slides.length}`;if(window.gsap&&!motion.matches)gsap.fromTo(slides[i],{opacity:0,y:8},{opacity:1,y:0,duration:.55,overwrite:true})}
 function manual(step){paused=true;sync();show(step)}back.onclick=()=>manual(-1);next.onclick=()=>manual(1);toggle.onclick=()=>{paused=!paused;sync()};document.addEventListener('visibilitychange',sync);motion.addEventListener('change',()=>{paused=motion.matches;sync()});sync();new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(box)})();
+
+;(()=>{
+ const hero=document.querySelector('.hero'),button=hero?.querySelector('.photo-toggle');if(!button)return;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),photos=['treatment.webp','madikwe-suite.webp','shoulder.webp','lodge-deck.webp','hands.webp'];
+ let current=hero.querySelector('.bg'),index=0,paused=motion.matches,visible=false,timer,epoch=0;
+ function schedule(){clearTimeout(timer);epoch++;button.hidden=false;button.textContent=paused?'\u25b6':'\u2161';button.setAttribute('aria-label',(paused?'Play':'Pause')+' background slideshow');if(visible&&!paused&&!document.hidden)timer=setTimeout(advance,7000)}
+ async function advance(){const stamp=epoch;index=(index+1)%photos.length;const next=new Image();next.className='bg';next.alt='';next.src=photos[index];try{await next.decode()}catch{if(stamp===epoch)schedule();return}if(stamp!==epoch)return;
+ const old=current;old.after(next);current=next;const finish=()=>old.remove();if(window.gsap&&!motion.matches){gsap.fromTo(next,{opacity:0},{opacity:1,duration:1.25,ease:'sine.inOut',onComplete:finish})}else finish();schedule()}
+ button.onclick=()=>{paused=!paused;schedule()};motion.addEventListener('change',()=>{paused=motion.matches;schedule()});document.addEventListener('visibilitychange',schedule);new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(hero);schedule();
+})();
