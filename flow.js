@@ -3,7 +3,7 @@ if(window.gsap){gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',
 const targets=document.querySelectorAll('.intro > *, .lead .copy > *');gsap.from(targets,{opacity:0,y:20,duration:.72,stagger:.09,ease:'power3.out',clearProps:'opacity,transform'});
 const image=document.querySelector('.hero .bg');if(image)gsap.from(image,{scale:1.065,duration:2.6,ease:'power2.out',clearProps:'transform'});
 const observer=new IntersectionObserver(items=>items.forEach(item=>{if(!item.isIntersecting)return;observer.unobserve(item.target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)gsap.from(item.target,{y:24,opacity:.35,duration:.7,ease:'power2.out',clearProps:'opacity,transform'});}),{threshold:.06});
-document.querySelectorAll('section:not(.lead) .copy, .steps article, .chapter article, blockquote, .contact>div').forEach(el=>observer.observe(el));return ()=>observer.disconnect();});}
+document.querySelectorAll('section:not(.lead):not(#lodges) .copy, .steps article, .chapter article, blockquote, .contact>div').forEach(el=>observer.observe(el));return ()=>observer.disconnect();});}
 
 (()=>{const box=document.querySelector('#testimonials');if(!box)return;const slides=[...box.querySelectorAll('figure')], [back,next,toggle]=box.querySelectorAll('button'),motion=matchMedia('(prefers-reduced-motion: reduce)');let i=0,timer,paused=motion.matches,visible=false;
 function sync(){clearInterval(timer);toggle.textContent=paused?'Play':'Pause';if(visible&&!paused&&!document.hidden)timer=setInterval(()=>show(1),7000)}
@@ -19,3 +19,7 @@ function manual(step){paused=true;sync();show(step)}back.onclick=()=>manual(-1);
  const old=current;old.after(next);current=next;const finish=()=>old.remove();if(window.gsap&&!motion.matches){gsap.fromTo(next,{opacity:0},{opacity:1,duration:1.25,ease:'sine.inOut',onComplete:finish})}else finish();schedule()}
  button.onclick=()=>{paused=!paused;schedule()};motion.addEventListener('change',()=>{paused=motion.matches;schedule()});document.addEventListener('visibilitychange',schedule);new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(hero);schedule();
 })();
+
+(()=>{const panel=document.getElementById('lodges');if(!panel||!window.gsap||!window.IntersectionObserver)return;
+const media=gsap.matchMedia();media.add('(prefers-reduced-motion: no-preference)',()=>{
+ let timeline;const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)return;observer.disconnect();timeline=gsap.timeline().from(panel.querySelector('.guest-photo img'),{scale:1.07,duration:1.6,ease:'power2.out',clearProps:'transform'}).from(panel.querySelectorAll('.copy > *'),{y:22,opacity:0,duration:.72,stagger:.12,ease:'power3.out',clearProps:'opacity,transform'},0);},{threshold:.12});observer.observe(panel);return ()=>{observer.disconnect();timeline?.revert()};});})();
